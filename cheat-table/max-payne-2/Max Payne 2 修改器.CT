@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="46">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"Max Payne 2 修改器 v1.0（Steam 版 32 位 · x_gameobjectsmfc.dll）"</Description>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1</ID>
+          <Description>"★ 一键：无限生命（满血 250 并锁定）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local m = getAddressSafe("x_gameobjectsmfc.dll")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne2.exe") then error("未找到 maxpayne2.exe，请先启动游戏") end
+  m = getAddressSafe("x_gameobjectsmfc.dll")
+end
+if m == nil then error("无法取得 x_gameobjectsmfc.dll 基址") end
+local p = readInteger(m + 0x1A8B20)
+if p == nil or p &lt; 0x10000 then error("玩家指针为空：请先载入存档并进入关卡") end
+local hp = readFloat(p + 0x28A)
+if hp == nil or hp ~= hp or hp &lt;= 0 or hp &gt; 1000 then error("生命值校验失败：请确认游戏正在关卡中") end
+local rec = getAddressList().getMemoryRecordByDescription("生命值（Float，上限 250）")
+if rec == nil then error("找不到记录：生命值（Float，上限 250）") end
+writeFloat(p + 0x28A, 250)
+rec.Value = 250
+rec.Active = true
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local rec = getAddressList().getMemoryRecordByDescription("生命值（Float，上限 250）")
+if rec then rec.Active = false end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>2</ID>
+          <Description>"★ 一键：无限弹药（全部武器 ∞ 标志）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local IDS = {1,2,3,4,5,6,7,8,9,10,13,14}
+local m = getAddressSafe("x_gameobjectsmfc.dll")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne2.exe") then error("未找到 maxpayne2.exe，请先启动游戏") end
+  m = getAddressSafe("x_gameobjectsmfc.dll")
+end
+if m == nil then error("无法取得 x_gameobjectsmfc.dll 基址") end
+local p = readInteger(m + 0x1A8B20)
+if p == nil or p &lt; 0x10000 then error("玩家指针为空：请先载入存档并进入关卡") end
+local ars = readInteger(p + 0x2DC)
+if ars == nil or ars == 0 then error("武器库指针为空") end
+local inv = readInteger(ars + 0xC)
+if inv == nil or inv == 0 then error("武器库存数组为空") end
+for _, id in ipairs(IDS) do writeByte(inv + id * 0x1E + 0xC, 1) end
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local IDS = {1,2,3,4,5,6,7,8,9,10,13,14}
+local m = getAddressSafe("x_gameobjectsmfc.dll")
+if m == nil then
+  if getOpenedProcessID() == 0 then if not openProcess("maxpayne2.exe") then return end end
+  m = getAddressSafe("x_gameobjectsmfc.dll")
+end
+if m == nil then return end
+local p = readInteger(m + 0x1A8B20)
+if p == nil or p &lt; 0x10000 then return end
+local ars = readInteger(p + 0x2DC)
+if ars == nil or ars == 0 then return end
+local inv = readInteger(ars + 0xC)
+if inv == nil or inv == 0 then return end
+for _, id in ipairs(IDS) do writeByte(inv + id * 0x1E + 0xC, 0) end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>3</ID>
+          <Description>"★ 一键：无限止痛药（锁定 8 颗）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local m = getAddressSafe("x_gameobjectsmfc.dll")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne2.exe") then error("未找到 maxpayne2.exe，请先启动游戏") end
+  m = getAddressSafe("x_gameobjectsmfc.dll")
+end
+if m == nil then error("无法取得 x_gameobjectsmfc.dll 基址") end
+local p = readInteger(m + 0x1A8B20)
+if p == nil or p &lt; 0x10000 then error("玩家指针为空：请先载入存档并进入关卡") end
+local ars = readInteger(p + 0x2DC)
+if ars == nil or ars == 0 then error("武器库指针为空") end
+local inv = readInteger(ars + 0xC)
+if inv == nil or inv == 0 then error("武器库存数组为空") end
+writeInteger(inv + 11 * 0x1E, 8)
+local rec = getAddressList().getMemoryRecordByDescription("止痛药数量（int32，上限 8）")
+if rec == nil then error("找不到记录：止痛药数量（int32，上限 8）") end
+rec.Value = 8
+rec.Active = true
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local rec = getAddressList().getMemoryRecordByDescription("止痛药数量（int32，上限 8）")
+if rec then rec.Active = false end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>4</ID>
+          <Description>"玩家状态（需在关卡内）"</Description>
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>5</ID>
+              <Description>"玩家对象指针（X_Character*）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>6</ID>
+              <Description>"生命值（Float，上限 250）"</Description>
+              <VariableType>Float</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>28A</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>7</ID>
+              <Description>"生命上限（int32）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>C1</Offset>
+                <Offset>4F4</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>8</ID>
+              <Description>"止痛药数量（int32，上限 8）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>14A</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>9</ID>
+          <Description>"备用弹药 pocket（int32；勾选左侧方框 = 冻结锁住该数值）"</Description>
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>10</ID>
+              <Description>"弹药··贝瑞塔 / 双贝瑞塔 Beretta（inv#1）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>1E</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>11</ID>
+              <Description>"弹药··沙漠之鹰 / 双鹰 DesertEagle（inv#2）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>3C</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>12</ID>
+              <Description>"弹药··短管霰弹枪 / 泵动霰弹枪（inv#3）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>5A</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>13</ID>
+              <Description>"弹药··打击者 Striker（inv#4）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>78</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>14</ID>
+              <Description>"弹药··英格拉姆 Ingram / 双枪（inv#5）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>96</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>15</ID>
+              <Description>"弹药··MP5（inv#6）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>B4</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>16</ID>
+              <Description>"弹药··卡拉什尼科夫 AK（inv#7）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>D2</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>17</ID>
+              <Description>"弹药··Colt Commando（inv#8）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>F0</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>18</ID>
+              <Description>"弹药··狙击枪 Sniper（inv#9）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>10E</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>19</ID>
+              <Description>"弹药··德拉贡诺夫 Dragunov（inv#10）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>12C</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>20</ID>
+              <Description>"弹药··燃烧瓶 Molotov（inv#13）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>186</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>21</ID>
+              <Description>"弹药··手榴弹 Grenade（inv#14）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>1A4</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>22</ID>
+          <Description>"无限弹药开关（Byte，1=∞；等价于游戏内建标志，勾选=持续写 1）"</Description>
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>23</ID>
+              <Description>"∞··贝瑞塔 / 双贝瑞塔 Beretta（inv#1）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>2A</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>24</ID>
+              <Description>"∞··沙漠之鹰 / 双鹰 DesertEagle（inv#2）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>48</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>25</ID>
+              <Description>"∞··短管霰弹枪 / 泵动霰弹枪（inv#3）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>66</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>26</ID>
+              <Description>"∞··打击者 Striker（inv#4）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>84</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>27</ID>
+              <Description>"∞··英格拉姆 Ingram / 双枪（inv#5）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>A2</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>28</ID>
+              <Description>"∞··MP5（inv#6）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>C0</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>29</ID>
+              <Description>"∞··卡拉什尼科夫 AK（inv#7）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>DE</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>30</ID>
+              <Description>"∞··Colt Commando（inv#8）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>FC</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>31</ID>
+              <Description>"∞··狙击枪 Sniper（inv#9）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>11A</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>32</ID>
+              <Description>"∞··德拉贡诺夫 Dragunov（inv#10）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>138</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>33</ID>
+              <Description>"∞··燃烧瓶 Molotov（inv#13）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>192</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>34</ID>
+              <Description>"∞··手榴弹 Grenade（inv#14）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"x_gameobjectsmfc.dll"+1A8B20</Address>
+              <Offsets>
+                <Offset>1B0</Offset>
+                <Offset>C</Offset>
+                <Offset>2DC</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <Comments><![CDATA[Max Payne 2: The Fall of Max Payne（Steam appid 12150，32 位，Build 98；游戏逻辑在 x_gameobjectsmfc.dll，1,912,832 字节）。
+基址链：x_gameobjectsmfc.dll+0x1A8B20 = 玩家 X_Character*（引擎写入的静态槽，重开游戏/读档/换关卡后仍有效）。
+  X_Character +0x28A float health（= 对象内 +0x1E2 处内嵌 X_CharacterProperties 的 +0xA8；getHealth 0xDE10 → 0x55C80）
+              +0x4F4 X_SharedDBSkin*（+0xC1 int32 maxHealth，实测 250）
+              +0x2DC X_WeaponArsenal*（getWeaponArsenal 0xD7D0 = mov eax,[ecx+2DC]）
+  X_WeaponArsenal +0x0C → X_WeaponInventory[15]（步长 0x1E，下标=invID：1 贝瑞塔/双持、2 沙鹰/双鹰、3 短管/泵动霰弹、4 打击者、5 英格拉姆、6 MP5、7 AK、8 Colt Commando、9 狙击、10 德拉贡诺夫、11 止痛药、12 近战、13 燃烧瓶、14 手榴弹）
+  X_WeaponInventory +0x00 int32 pocket（备弹）  +0x08 int32 pocket 上限  +0x0C byte 无限弹药标志
+    标志=1 时 getAmmoInPocket（0x7B6D0）直接返回 +0x08 上限值；addAmmo（0x7B6E0）直接 return，pocket 不再变动。
+    标志=0 时 addAmmo(量, 弹夹发数)：pocket = clamp(pocket+量, 0, 上限−弹夹发数)；removeAmmo：clamp(pocket−量, 0, 上限)。
+  持有武器与弹夹当前发数在 X_WeaponArsenal+0x08 → X_WeaponSet[2]（步长 0x1FC）：+0x130 weaponID（-1=空槽）、+0x13C 弹夹发数（getAmmoInClips 0x799D0 把两把枪的 +0x13C 相加）。本作只有 2 个武器槽，没有解锁 flag；发武器用内置控制台（-developer 启动）：getberetta / getkalashnikov / getcoltcommando / getallweapons 等。
+CE 的 Offsets 倒序读取：生命值 [28A]=[slot]+28A；生命上限 [C1,4F4]=[[slot]+4F4]+C1；止痛药 [14A,C,2DC]=[[[slot]+2DC]+C]+14A（inv[11]+0）；弹药 pocket [n*1E,C,2DC]=inv[n]+0；∞ 标志 [n*1E+C,C,2DC]=inv[n]+0xC。
+
+实测（2026-12-30，CE 7.6 cheatengine-x86_64.exe，原始日志见 ce_verification.log）：
+  ★无限生命：激活后 hp=250；写 55 被回写 250；取消后写 77 保持 77。
+  ★无限弹药：12 个 ∞ 字节 0→1；取消 → 全 0。
+  ★无限止痛药：锁 8；写 2 被回写 8；取消后写 2 保持。
+  「弹药··贝瑞塔」记录冻结后写 5 被回写 128；取消后写 5 保持。
+未持有武器也能写 pocket / ∞（15 条记录在关卡内始终存在、写入持久），但 HUD 只显示当前装备武器，拿到前看不到效果；拿到时 addAmmo 会把 pocket 封到「上限−弹夹发数」（实测预写 AK pocket=500，getkalashnikov 后变 270）。切枪时旧枪弹夹倒回 pocket（实测 270→300）。子弹时间、武器槽 weaponID 改写未做。仅测过 Steam 32 位 Build 98。]]></Comments>
+  <UserdefinedSymbols/>
+</CheatTable>

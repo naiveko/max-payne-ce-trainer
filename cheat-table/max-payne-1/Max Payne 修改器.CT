@@ -1,0 +1,677 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheatTable CheatEngineTableVersion="46">
+  <CheatEntries>
+    <CheatEntry>
+      <ID>0</ID>
+      <Description>"Max Payne 1 修改器 v1.1（Steam 版 32 位 · maxpayne.exe 1.05）"</Description>
+      <GroupHeader>1</GroupHeader>
+      <CheatEntries>
+        <CheatEntry>
+          <ID>1</ID>
+          <Description>"★ 一键：无限生命（回满并锁定）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local m = getAddressSafe("maxpayne.exe")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne.exe") then error("未找到 maxpayne.exe，请先启动游戏") end
+  m = getAddressSafe("maxpayne.exe")
+end
+if m == nil then error("无法取得 maxpayne.exe 基址") end
+local ms = readInteger(m + 0x4A6338 + 0xC8)
+if ms == nil or ms &lt; 0x10000 then error("模式切换对象为空：请先进入游戏") end
+local gm = readInteger(ms + 0x80)
+if gm == nil or gm &lt; 0x10000 then error("游戏模式对象为空：请先进入游戏") end
+local w = readInteger(gm + 0x1080)
+if w == nil or w &lt; 0x10000 then error("玩家包装指针为空：请先载入存档并进入关卡") end
+local c = readInteger(w + 8)
+if c == nil or c &lt; 0x10000 then error("玩家对象为空：请先载入存档并进入关卡") end
+local hp = readFloat(c + 0x2B3)
+if hp == nil or hp ~= hp or hp &lt;= 0 or hp &gt; 100000 then error("生命值校验失败：请确认游戏正在关卡中") end
+local prm = readInteger(c + 0x718)
+if prm == nil or prm &lt; 0x10000 then error("角色参数指针为空") end
+local base = readInteger(prm + 0x5D)
+if base == nil or base &lt;= 0 or base &gt; 100000 then error("生命上限基数读取失败") end
+writeFloat(c + 0x2B3, base)
+local rec = getAddressList().getMemoryRecordByDescription("生命值（Float）")
+if rec == nil then error("找不到记录：生命值（Float）") end
+rec.Value = base
+rec.Active = true
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local rec = getAddressList().getMemoryRecordByDescription("生命值（Float）")
+if rec then rec.Active = false end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>2</ID>
+          <Description>"★ 一键：无限弹药（全部弹药池 ∞ 标志）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local IDS = {1,2,3,4,5,6,7,8,9,10,11,12}
+local m = getAddressSafe("maxpayne.exe")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne.exe") then error("未找到 maxpayne.exe，请先启动游戏") end
+  m = getAddressSafe("maxpayne.exe")
+end
+if m == nil then error("无法取得 maxpayne.exe 基址") end
+local ms = readInteger(m + 0x4A6338 + 0xC8)
+if ms == nil or ms &lt; 0x10000 then error("模式切换对象为空：请先进入游戏") end
+local gm = readInteger(ms + 0x80)
+if gm == nil or gm &lt; 0x10000 then error("游戏模式对象为空：请先进入游戏") end
+local w = readInteger(gm + 0x1080)
+if w == nil or w &lt; 0x10000 then error("玩家包装指针为空：请先载入存档并进入关卡") end
+local c = readInteger(w + 8)
+if c == nil or c &lt; 0x10000 then error("玩家对象为空：请先载入存档并进入关卡") end
+local a = readInteger(c + 0x398)
+if a == nil or a &lt; 0x10000 then error("武器库指针为空：请确认游戏正在关卡中") end
+local p = readInteger(a + 0x10)
+if p == nil or p &lt; 0x10000 then error("弹药池数组为空") end
+for _, id in ipairs(IDS) do writeByte(p + id * 0x1E + 0xC, 1) end
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local IDS = {1,2,3,4,5,6,7,8,9,10,11,12}
+local m = getAddressSafe("maxpayne.exe")
+local ms = m and readInteger(m + 0x4A6338 + 0xC8)
+local gm = (ms and ms &gt;= 0x10000) and readInteger(ms + 0x80) or nil
+local w = (gm and gm &gt;= 0x10000) and readInteger(gm + 0x1080) or nil
+local c = (w and w &gt;= 0x10000) and readInteger(w + 8) or nil
+local a = (c and c &gt;= 0x10000) and readInteger(c + 0x398) or nil
+local p = (a and a &gt;= 0x10000) and readInteger(a + 0x10) or nil
+if p and p &gt;= 0x10000 then
+  for _, id in ipairs(IDS) do writeByte(p + id * 0x1E + 0xC, 0) end
+end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>3</ID>
+          <Description>"★ 一键：无限止痛药（锁定 8 颗）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local m = getAddressSafe("maxpayne.exe")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne.exe") then error("未找到 maxpayne.exe，请先启动游戏") end
+  m = getAddressSafe("maxpayne.exe")
+end
+if m == nil then error("无法取得 maxpayne.exe 基址") end
+local ms = readInteger(m + 0x4A6338 + 0xC8)
+if ms == nil or ms &lt; 0x10000 then error("模式切换对象为空：请先进入游戏") end
+local gm = readInteger(ms + 0x80)
+if gm == nil or gm &lt; 0x10000 then error("游戏模式对象为空：请先进入游戏") end
+local w = readInteger(gm + 0x1080)
+if w == nil or w &lt; 0x10000 then error("玩家包装指针为空：请先载入存档并进入关卡") end
+local c = readInteger(w + 8)
+if c == nil or c &lt; 0x10000 then error("玩家对象为空：请先载入存档并进入关卡") end
+local a = readInteger(c + 0x398)
+if a == nil or a &lt; 0x10000 then error("武器库指针为空：请确认游戏正在关卡中") end
+local p = readInteger(a + 0x10)
+if p == nil or p &lt; 0x10000 then error("弹药池数组为空") end
+writeInteger(p + 13 * 0x1E, 8)
+local rec = getAddressList().getMemoryRecordByDescription("止痛药数量（int32，上限 8）")
+if rec == nil then error("找不到记录：止痛药数量（int32，上限 8）") end
+rec.Value = 8
+rec.Active = true
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+local rec = getAddressList().getMemoryRecordByDescription("止痛药数量（int32，上限 8）")
+if rec then rec.Active = false end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>4</ID>
+          <Description>"★ 一键：解锁全武器（写 owned 持有标志）"</Description>
+          <VariableType>Auto Assembler Script</VariableType>
+          <AssemblerScript>[ENABLE]
+{$lua}
+if syntaxcheck then return end
+local m = getAddressSafe("maxpayne.exe")
+if getOpenedProcessID() == 0 or m == nil then
+  if not openProcess("maxpayne.exe") then error("未找到 maxpayne.exe，请先启动游戏") end
+  m = getAddressSafe("maxpayne.exe")
+end
+if m == nil then error("无法取得 maxpayne.exe 基址") end
+local ms = readInteger(m + 0x4A6338 + 0xC8)
+if ms == nil or ms &lt; 0x10000 then error("模式切换对象为空：请先进入游戏") end
+local gm = readInteger(ms + 0x80)
+if gm == nil or gm &lt; 0x10000 then error("游戏模式对象为空：请先进入游戏") end
+local w = readInteger(gm + 0x1080)
+if w == nil or w &lt; 0x10000 then error("玩家包装指针为空：请先载入存档并进入关卡") end
+local c = readInteger(w + 8)
+if c == nil or c &lt; 0x10000 then error("玩家对象为空：请先载入存档并进入关卡") end
+local a = readInteger(c + 0x398)
+if a == nil or a &lt; 0x10000 then error("武器库指针为空：请确认游戏正在关卡中") end
+local getPool = m + 0x329ED0
+local setOwned = m + 0x348370
+for id = 1, 15 do
+  local pool = executeMethod(0, 2000, getPool, a, id)
+  if pool == nil or pool &lt; 0x10000 then error("取弹药池失败：武器 " .. id) end
+  executeMethod(0, 2000, setOwned, pool, id, 1)
+end
+{$asm}
+[DISABLE]
+{$lua}
+if syntaxcheck then return end
+{$asm}
+</AssemblerScript>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>5</ID>
+          <Description>"玩家状态（需在关卡内）"</Description>
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>8</ID>
+              <Description>"玩家对象指针（X_Character*）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>9</ID>
+              <Description>"生命值（Float）"</Description>
+              <VariableType>Float</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>2B3</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>10</ID>
+              <Description>"生命上限基数（int32）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>5D</Offset>
+                <Offset>718</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>11</ID>
+              <Description>"止痛药数量（int32，上限 8）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>186</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>12</ID>
+              <Description>"当前武器 ID（int32，0=空手）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>2A9</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>13</ID>
+              <Description>"子弹时间槽（Float，0..1）"</Description>
+              <VariableType>Float</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>12F0</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>14</ID>
+              <Description>"子弹时间激活（Byte，1=激活）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>12F4</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>15</ID>
+              <Description>"不死标志 immortal（Byte，1=不死）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>454</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>16</ID>
+              <Description>"完全免伤 invulnerable（Byte，1=免伤）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>456</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>6</ID>
+          <Description>"备用弹药 pocket（int32；勾选左侧方框 = 冻结锁住该数值）"</Description>
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>17</ID>
+              <Description>"弹药··铁管 Lead Pipe（pool#1）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>1E</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>18</ID>
+              <Description>"弹药··棒球棍 Baseball Bat（pool#2）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>3C</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>19</ID>
+              <Description>"弹药··贝瑞塔 / 双持贝瑞塔 Beretta（pool#3）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>5A</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>20</ID>
+              <Description>"弹药··沙漠之鹰 Desert Eagle（pool#4）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>78</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>21</ID>
+              <Description>"弹药··短管霰弹枪 / 泵动霰弹枪 Shotgun（pool#5）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>96</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>22</ID>
+              <Description>"弹药··英格拉姆 / 双持 Ingram（pool#6）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>B4</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>23</ID>
+              <Description>"弹药··狙击枪 Sniper（pool#7）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>D2</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>24</ID>
+              <Description>"弹药··MP5 / Colt Commando（pool#8）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>F0</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>25</ID>
+              <Description>"弹药··豺狼 Jackhammer（pool#9）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>10E</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>26</ID>
+              <Description>"弹药··手榴弹 Grenade（pool#10）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>12C</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>27</ID>
+              <Description>"弹药··燃烧瓶 Molotov（pool#11）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>14A</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>28</ID>
+              <Description>"弹药··M79 榴弹发射器（pool#12）"</Description>
+              <VariableType>4 Bytes</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>168</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+        <CheatEntry>
+          <ID>7</ID>
+          <Description>"无限弹药开关（Byte，1=∞；等价于游戏内建标志，勾选=持续写 1）"</Description>
+          <GroupHeader>1</GroupHeader>
+          <CheatEntries>
+            <CheatEntry>
+              <ID>29</ID>
+              <Description>"∞··铁管 Lead Pipe（pool#1）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>2A</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>30</ID>
+              <Description>"∞··棒球棍 Baseball Bat（pool#2）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>48</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>31</ID>
+              <Description>"∞··贝瑞塔 / 双持贝瑞塔 Beretta（pool#3）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>66</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>32</ID>
+              <Description>"∞··沙漠之鹰 Desert Eagle（pool#4）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>84</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>33</ID>
+              <Description>"∞··短管霰弹枪 / 泵动霰弹枪 Shotgun（pool#5）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>A2</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>34</ID>
+              <Description>"∞··英格拉姆 / 双持 Ingram（pool#6）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>C0</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>35</ID>
+              <Description>"∞··狙击枪 Sniper（pool#7）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>DE</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>36</ID>
+              <Description>"∞··MP5 / Colt Commando（pool#8）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>FC</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>37</ID>
+              <Description>"∞··豺狼 Jackhammer（pool#9）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>11A</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>38</ID>
+              <Description>"∞··手榴弹 Grenade（pool#10）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>138</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>39</ID>
+              <Description>"∞··燃烧瓶 Molotov（pool#11）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>156</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+            <CheatEntry>
+              <ID>40</ID>
+              <Description>"∞··M79 榴弹发射器（pool#12）"</Description>
+              <VariableType>Byte</VariableType>
+              <Address>"maxpayne.exe"+4A6400</Address>
+              <Offsets>
+                <Offset>174</Offset>
+                <Offset>10</Offset>
+                <Offset>398</Offset>
+                <Offset>8</Offset>
+                <Offset>1080</Offset>
+                <Offset>80</Offset>
+              </Offsets>
+            </CheatEntry>
+          </CheatEntries>
+        </CheatEntry>
+      </CheatEntries>
+    </CheatEntry>
+  </CheatEntries>
+  <Comments><![CDATA[Max Payne（Steam appid 12140，32 位，v1.05 Build 171；主模块 maxpayne.exe，基址 0x400000）。
+
+基址链（每级都先读 dword 再进偏移）：
+  slot = maxpayne.exe+0x4A6400（= 0x8A6338+0xC8，theApp 静态对象 +0xC8 处的 ModeSwitch 指针槽，不是对象指针本身）
+  [slot] = MaxPayne_ModeSwitch* → +0x80 MaxPayne_GameMode* → +0x1080 玩家包装对象* → +0x8 X_Character*（Player）
+  X_Character +0x2B3 float health（HUD 用比例函数 0x694480 = health / maxHealth，封顶 1.0）
+              +0x718 角色参数对象*，+0x5D int32 基础生命上限（实际 maxHealth = 基数 × 难度系数 PlayerHealthMultiplier；Fugitive 实测 100）
+              +0x2A9 int32 当前武器 ID（= 武器库+8；0=空手）
+              +0x398 X_WeaponArsenal*
+              +0x454 byte immortal（不死：生命最低 0.1）；+0x456 byte invulnerable（完全免伤）
+  X_WeaponArsenal +0x10 → 弹药池数组（步长 0x1E，下标 = InventoryID）：
+     1 铁管、2 棒球棍、3 贝瑞塔/双持、4 沙鹰、5 短管/泵动霰弹、6 英格拉姆/双持、7 狙击枪、8 MP5、9 豺狼、10 手榴弹、11 燃烧瓶、12 M79、13 止痛药
+     池 +0x00 int32 pocket（备用弹药）  +0x04 int32 装填余量  +0x08 int32 上限  +0x0C byte 无限弹药标志
+     ∞=1 时 getAmmo 0x748250 直接返回 +0x08 上限；addAmmo 0x748260 见 ∞=1 直接返回不改动。
+     池 +0x11 起是内嵌 std::map<WeaponID,u8>「武器持有」表（isOwned 0x748310 读节点+0x10 字节；setOwned 0x748370，ecx=pool，arg1=武器 ID，arg2=值 byte，返回 al）。初始：ID 1..15 全 0，ID 16（止痛药）1。
+  GameMode +0x12F0 float 子弹时间槽（0..1）  +0x12F4 byte 激活
+
+函数（RVA，绝对地址 = 0x400000 + RVA）：
+  getPool 0x729ED0（ecx=arsenal，arg=武器 ID，返回池指针）
+  setOwned 0x748370（ecx=pool，arg1=ID，arg2=0/1）
+  canSelectWeapon 0x729DA0（ecx=arsenal，arg=ID，返回 al 有效需 &0xFF）
+
+★ 一键：解锁全武器（写 owned 持有标志）的实现：用 executeMethod 对 ID 1..15 逐个调 setOwned(pool, id, 1)。
+  解锁只改「能不能拿」，不给弹药；必须再开 ★ 一键：无限弹药（或该武器已有弹药）后 canSelectWeapon 才为 1。
+  [DISABLE] 不写回（解锁不可逆），要还原需 setOwned(pool, id, 0)。
+
+CE 的 Offsets 倒序读取（最后一行先从 slot 解引用开始）：
+  生命值 [2B3, 8, 1080, 80] = [[[[slot]+80]+1080]+8]+2B3；上限基数 [5D, 718, 8, 1080, 80]；当前武器 [2A9, 8, 1080, 80]
+  止痛药 [186, 10, 398, 8, 1080, 80] = pool[13]+0；弹药 [n*1E, 10, 398, 8, 1080, 80]；∞ [n*1E+C, 10, 398, 8, 1080, 80]
+  子弹时间槽 [12F0, 80] = [[slot]+80]+12F0；不死 [454, 8, 1080, 80]；免伤 [456, 8, 1080, 80]
+
+实测（2026-12-30，CE 7.6 cheatengine-x86_64.exe，原始日志见 ce_verification.log；关卡 part0_level1「Part I, Prologue」，Fugitive，hp=100、pocket 全 0、∞ 全 0 为原始状态，测试后已复原）：
+  ★无限生命：激活后 hp=100（= 基础上限）；写 55 被回写 100；取消后写 77 保持 77。
+  ★无限弹药：12 个 ∞ 字节 0→1；取消 → 全 0。
+  ★无限止痛药：锁 8；写 2 被回写 8；取消后写 2 保持。
+  ★解锁全武器：激活后 owned（ID 1..15）全 0→1（ID 16 止痛药保持 1）；此时弹药全 0，canSelectWeapon 1..15 全 0；再开 ★无限弹药 → canSelectWeapon 1..15 全 1；关 ★无限弹药 → 全 0；取消 ★解锁 后 owned 仍全 1（不写回）；setOwned(pool, id, 0) 复原后 owned 全 0，与初始一致。
+  「弹药··贝瑞塔」记录冻结（值 100）后写 5 被回写 100；取消后写 5 保持。
+  「∞··贝瑞塔」记录冻结（值 1）后写 0 被回写 1；取消后写 0 保持。
+未验证：未做键鼠实机切枪/开火测试（只远程核对 setOwned 写入、canSelectWeapon 返回值与 owned map）；子弹时间、immortal/invulnerable 仅核对过字段地址与类型，未做行为测试。仅测过 Steam 32 位 v1.05 Build 171。]]></Comments>
+  <UserdefinedSymbols/>
+</CheatTable>
